@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Topic Lab" />
+  <title>Kea’s Research Topic Lab // Nerdy Chooser</title>
+
+  <link id="appleIcon" rel="apple-touch-icon" href="" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #172033;
+      --line: #24324a;
+      --text: #e6edf7;
+      --muted: #8a9bb8;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --mint: #34d399;
+      --rose: #fb7185;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      font-family: var(--sans);
+      padding: 20px 16px 84px;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .tag-line {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--mint);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--cyan);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--cyan); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Main Chooser Console */
+    .console {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      background: #070b12;
+      border: 1px solid #1e2d45;
+      border-radius: 16px;
+      padding: 22px 18px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .screen::before {
+      content: "SYS // RANDOM_TOPIC_GENERATOR";
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #4f6587;
+      letter-spacing: 0.08em;
+    }
+
+    .topic-domain {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .topic-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .topic-angle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .rolling .topic-title {
+      color: var(--cyan);
+      filter: blur(0.6px);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 180px;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #06101c;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-ghost {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Research Launchers */
+    .research-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .research-label {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .ext-link {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--mint);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 7px 12px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+    .ext-link:hover { background: rgba(52, 211, 153, 0.2); }
+
+    /* Add Custom Topic */
+    .add-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .add-box {
+        grid-template-columns: 1.3fr 0.8fr 1.4fr auto;
+        align-items: center;
+      }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+
+    /* Saved Queue / Notes */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 680px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid rgba(36, 50, 74, 0.8);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .item strong { font-size: 0.88rem; display: block; }
+    .item small { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .del:hover { color: var(--rose); }
+
+    .foot-note {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="tag-line">// field-notes &amp; rabbit-hole engine</div>
+        <h1>Research Topic Lab</h1>
+      </div>
+      <div class="stats">
+        <span class="pill" id="poolCount">0 topics</span>
+        <span class="pill" id="savedCount" style="color:var(--amber);">0 saved</span>
+      </div>
+    </header>
+
+    <div class="filters" id="filters">
+      <button class="chip active" data-cat="All">all</button>
+      <button class="chip" data-cat="Tech & AI">tech &amp; ai</button>
+      <button class="chip" data-cat="Science">science</button>
+      <button class="chip" data-cat="History">history</button>
+      <button class="chip" data-cat="Econ & Data">econ &amp; data</button>
+      <button class="chip" data-cat="Oddities">oddities</button>
+    </div>
+
+    <section class="console">
+      <div class="screen" id="screen">
+        <div class="topic-domain" id="topicDomain">[DOMAIN]</div>
+        <div class="topic-title" id="topicTitle">Press Roll Topic to initialize</div>
+        <div class="topic-angle" id="topicAngle">Get a random research prompt, then launch straight into Wikipedia, Scholar, or arXiv.</div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="rollBtn" type="button">🎲 Roll Topic</button>
+        <button class="btn-ghost" id="saveBtn" type="button">★ Bookmark</button>
+        <button class="btn-ghost" id="copyBtn" type="button">Copy Query</button>
+      </div>
+
+      <div class="research-bar">
+        <span class="research-label">OPEN IN:</span>
+        <a class="ext-link" id="linkWiki" target="_blank" rel="noopener">Wikipedia ↗</a>
+        <a class="ext-link" id="linkScholar" target="_blank" rel="noopener">Google Scholar ↗</a>
+        <a class="ext-link" id="linkArxiv" target="_blank" rel="noopener">arXiv ↗</a>
+        <a class="ext-link" id="linkSearch" target="_blank" rel="noopener">Web Search ↗</a>
+      </div>
+    </section>
+
+    <form class="add-box" id="addForm">
+      <input type="text" id="newTitle" placeholder="Add custom rabbit-hole topic..." required />
+      <select id="newCat">
+        <option value="Tech & AI">Tech &amp; AI</option>
+        <option value="Science">Science</option>
+        <option value="History">History</option>
+        <option value="Econ & Data">Econ &amp; Data</option>
+        <option value="Oddities">Oddities</option>
+      </select>
+      <input type="text" id="newAngle" placeholder="Research angle or question (optional)" />
+      <button class="btn-ghost" type="submit">+ Add</button>
+    </form>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Bookmarked Queue</h2>
+        <div class="list" id="savedList"></div>
+      </section>
+
+      <section class="card">
+        <h2>Scratchpad Notes</h2>
+        <textarea id="notesBox" rows="7" placeholder="Jot down sources, definitions, or questions from your current topic..."></textarea>
+      </section>
+    </div>
+
+    <p class="foot-note">LocalStorage persistence enabled • Add to Home Screen for quick lab access</p>
+  </div>
+
+  <script>
+    (function () {
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+      // Safe inline icon + manifest (no blob service worker)
+      try {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0b0f17"/><rect x="10" y="10" width="172" height="172" rx="34" fill="none" stroke="#38bdf8" stroke-width="6"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="82" fill="#fbbf24" font-family="monospace">&gt;_</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        document.getElementById("appleIcon").href = iconUrl;
+        document.getElementById("favIcon").href = iconUrl;
+        const manifest = {
+          name: "Research Topic Lab",
+          short_name: "Topic Lab",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0b0f17",
+          theme_color: "#0b0f17",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        document.getElementById("manifestLink").href =
+          "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      } catch (_) {}
+
+      const STARTER_TOPICS = [
+        { id: 1, cat: "Tech & AI", title: "Byzantine Fault Tolerance", angle: "How distributed systems agree when nodes lie or drop packets." },
+        { id: 2, cat: "Tech & AI", title: "Speculative Decoding in LLMs", angle: "Draft-and-verify trade-offs for faster token generation." },
+        { id: 3, cat: "Science", title: "CRISPR Base Editing vs Prime Editing", angle: "Mechanisms, off-target rates, and why nickases matter." },
+        { id: 4, cat: "Science", title: "Quantum Error Correction Surface Codes", angle: "Logical qubits, thresholds, and physical overhead." },
+        { id: 5, cat: "History", title: "The Bronze Age Collapse", angle: "Systems theory: trade networks, drought, and cascading failure." },
+        { id: 6, cat: "History", title: "History of Error-Correcting Codes", angle: "From Hamming’s punch-card frustration to modern telecom." },
+        { id: 7, cat: "Econ & Data", title: "Goodhart’s Law in Metrics", angle: "When a KPI becomes a target, how does it corrupt incentives?" },
+        { id: 8, cat: "Econ & Data", title: "Network Effects & Switching Costs", angle: "Why some marketplaces tip to monopoly and others fragment." },
+        { id: 9, cat: "Oddities", title: "Voyager Golden Record Design", angle: "How do you encode sound and geometry for strangers?" },
+        { id: 10, cat: "Oddities", title: "Numbers Stations", angle: "Shortwave broadcasts, cold-war tradecraft, and modern hobbyists." }
+      ];
+
+      const POOL_KEY = "nerd_topic_pool_v1";
+      const SAVED_KEY = "nerd_topic_saved_v1";
+      const NOTES_KEY = "nerd_topic_notes_v1";
+
+      let pool = JSON.parse(safeGet(POOL_KEY) || "null") || STARTER_TOPICS;
+      let saved = JSON.parse(safeGet(SAVED_KEY) || "[]");
+      let activeCat = "All";
+      let current = null;
+      let rolling = false;
+
+      const screen = document.getElementById("screen");
+      const topicDomain = document.getElementById("topicDomain");
+      const topicTitle = document.getElementById("topicTitle");
+      const topicAngle = document.getElementById("topicAngle");
+      const poolCount = document.getElementById("poolCount");
+      const savedCount = document.getElementById("savedCount");
+      const savedList = document.getElementById("savedList");
+      const notesBox = document.getElementById("notesBox");
+
+      notesBox.value = safeGet(NOTES_KEY) || "";
+      notesBox.addEventListener("input", () => safeSet(NOTES_KEY, notesBox.value));
+
+      function updateLinks(topic) {
+        const q = encodeURIComponent(topic ? topic.title : "information theory");
+        document.getElementById("linkWiki").href = `https://en.wikipedia.org/wiki/Special:Search?search=${q}`;
+        document.getElementById("linkScholar").href = `https://scholar.google.com/scholar?q=${q}`;
+        document.getElementById("linkArxiv").href = `https://arxiv.org/search/?query=${q}&searchtype=all`;
+        document.getElementById("linkSearch").href = `https://duckduckgo.com/?q=${q}`;
+      }
+
+      function setDisplay(topic) {
+        current = topic;
+        topicDomain.textContent = `[${topic.cat.toUpperCase()}]`;
+        topicTitle.textContent = topic.title;
+        topicAngle.textContent = topic.angle || "Custom rabbit-hole prompt.";
+        updateLinks(topic);
+      }
+
+      function filteredPool() {
+        return activeCat === "All" ? pool : pool.filter(t => t.cat === activeCat);
+      }
+
+      function renderMeta() {
+        poolCount.textContent = `${filteredPool().length} topics`;
+        savedCount.textContent = `${saved.length} saved`;
+
+        if (!saved.length) {
+          savedList.innerHTML = `<div class="item"><small>No bookmarked topics yet. Hit ★ Bookmark.</small></div>`;
+          return;
+        }
+        savedList.innerHTML = "";
+        saved.forEach((s, i) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div>
+              <strong>${s.title}</strong>
+              <small>${s.cat}</small>
+            </div>
+            <button class="del" type="button" title="Remove">×</button>
+          `;
+          row.querySelector("div").addEventListener("click", () => setDisplay(s));
+          row.querySelector(".del").addEventListener("click", () => {
+            saved.splice(i, 1);
+            safeSet(SAVED_KEY, JSON.stringify(saved));
+            renderMeta();
+          });
+          savedList.appendChild(row);
+        });
+      }
+
+      document.getElementById("rollBtn").addEventListener("click", () => {
+        const list = filteredPool();
+        if (!list.length || rolling) return;
+        rolling = true;
+        screen.classList.add("rolling");
+        let ticks = 0;
+        const timer = setInterval(() => {
+          const sample = list[Math.floor(Math.random() * list.length)];
+          topicDomain.textContent = `[SCANNING // ${sample.cat.toUpperCase()}]`;
+          topicTitle.textContent = sample.title;
+          ticks++;
+          if (ticks >= 10) {
+            clearInterval(timer);
+            const finalPick = list[Math.floor(Math.random() * list.length)];
+            setDisplay(finalPick);
+            screen.classList.remove("rolling");
+            rolling = false;
+          }
+        }, 55);
+      });
+
+      document.getElementById("saveBtn").addEventListener("click", () => {
+        if (!current) return;
+        if (!saved.some(x => x.title === current.title)) {
+          saved.unshift(current);
+          safeSet(SAVED_KEY, JSON.stringify(saved));
+          renderMeta();
+        }
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", () => {
+        if (!current) return;
+        navigator.clipboard?.writeText(current.title).catch(() => {});
+        const btn = document.getElementById("copyBtn");
+        const prev = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => (btn.textContent = prev), 1100);
+      });
+
+      document.getElementById("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById("newTitle");
+        const catEl = document.getElementById("newCat");
+        const angleEl = document.getElementById("newAngle");
+        const title = titleEl.value.trim();
+        if (!title) return;
+
+        const item = {
+          id: Date.now(),
+          cat: catEl.value,
+          title,
+          angle: angleEl.value.trim() || "User-added research prompt."
+        };
+        pool.unshift(item);
+        safeSet(POOL_KEY, JSON.stringify(pool));
+        titleEl.value = "";
+        angleEl.value = "";
+        setDisplay(item);
+        renderMeta();
+      });
+
+      document.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          activeCat = btn.dataset.cat;
+          renderMeta();
+        });
+      });
+
+      setDisplay(STARTER_TOPICS[0]);
+      renderMeta();
+    })();
+  </script>
+</body>
+</html>
